@@ -55,7 +55,7 @@ def get_age_group_counts(
     date_range = (request.start, request.end) if request and request.start and request.end else None
     return report_functions.get_age_group_counts(db, date_range)
 
-@router.post('/pacjent_form_single/')
+@router.post('/pacjent_form_single')
 def get_single_choice_form_variable_counts(
     variable_name: str = FastapiQuery(..., description="Variable name from pacjent form"),
     request: Optional[DateRangeRequest] = Body(default=None),
@@ -69,7 +69,7 @@ def get_single_choice_form_variable_counts(
     date_range = (request.start, request.end) if request and request.start and request.end else None
     return report_functions.get_single_choice_form_variable_counts(db, variable_name, date_range)
 
-@router.post('/pacjent_form_single_all/')
+@router.post('/pacjent_form_single_all')
 def get_all_single_choice_form_variable_counts(
     request: Optional[DateRangeRequest] = Body(default=None),
     db: Session = Depends(get_db),
@@ -87,7 +87,7 @@ def get_all_single_choice_form_variable_counts(
         result[variable_name] = counts
     return result
 
-@router.post('/pacjent_form_text_all/')
+@router.post('/pacjent_form_text_all')
 def get_all_text_form_variable_counts(
     request: Optional[DateRangeRequest] = Body(default=None),
     db: Session = Depends(get_db),
@@ -106,7 +106,7 @@ def get_all_text_form_variable_counts(
         result[variable_name] = counts
     return result
 
-@router.post('/pacjent_form_multiple/')
+@router.post('/pacjent_form_multiple')
 def get_multiple_choice_form_variable_counts(
     variable_name: str = FastapiQuery(..., description="Variable name from pacjent form"),
     request: Optional[DateRangeRequest] = Body(default=None),
@@ -120,7 +120,7 @@ def get_multiple_choice_form_variable_counts(
     date_range = (request.start, request.end) if request and request.start and request.end else None
     return report_functions.get_multiple_choice_form_variable_counts(db, variable_name, date_range)
 
-@router.post('/pacjent_form_multiple_all/')
+@router.post('/pacjent_form_multiple_all')
 def get_all_multiple_choice_form_variable_counts(
     request: Optional[DateRangeRequest] = Body(default=None),
     db: Session = Depends(get_db),
@@ -138,7 +138,7 @@ def get_all_multiple_choice_form_variable_counts(
         result[variable_name] = counts
     return result
 
-@router.post('/pacjent_korzystanie_z_pomocy/')
+@router.post('/pacjent_korzystanie_z_pomocy')
 def get_pacjent_korzystanie_z_pomocy_as_bool(
     request: Optional[DateRangeRequest] = Body(default=None),
     db: Session = Depends(get_db),
@@ -151,7 +151,7 @@ def get_pacjent_korzystanie_z_pomocy_as_bool(
     date_range = (request.start, request.end) if request and request.start and request.end else None
     return report_functions.get_multiple_choice_variable_as_bool_counts(db, "Korzystanie_z_pomocy", report_variables_lists.korzystanie_z_pomocy_options, date_range)
 
-@router.post('/pacjent_zaproponowane_wsparcie_indywidualne/')
+@router.post('/pacjent_zaproponowane_wsparcie_indywidualne')
 def get_pacjent_zaproponowane_wsparcie_indywidualne_as_bool(
     request: Optional[DateRangeRequest] = Body(default=None),
     db: Session = Depends(get_db),
@@ -164,7 +164,7 @@ def get_pacjent_zaproponowane_wsparcie_indywidualne_as_bool(
     date_range = (request.start, request.end) if request and request.start and request.end else None
     return report_functions.get_multiple_choice_variable_as_bool_counts(db, "Zaproponowane_wsparcie", report_variables_lists.zaproponowane_wsparcie_indywidualne_options, date_range)
 
-@router.post('/pacjent_zaproponowane_wsparcie_grupowe/')
+@router.post('/pacjent_zaproponowane_wsparcie_grupowe')
 def get_pacjent_zaproponowane_wsparcie_grupowe_as_bool(
     request: Optional[DateRangeRequest] = Body(default=None),
     db: Session = Depends(get_db),
@@ -177,7 +177,7 @@ def get_pacjent_zaproponowane_wsparcie_grupowe_as_bool(
     date_range = (request.start, request.end) if request and request.start and request.end else None
     return report_functions.get_multiple_choice_variable_as_bool_counts(db, "Zaproponowane_wsparcie", report_variables_lists.zaproponowane_wsparcie_grupowe_options, date_range)
 
-@router.post('/pacjent_postepowanie_bool/')
+@router.post('/pacjent_postepowanie_bool')
 def get_pacjent_postepowanie_bool(
     request: Optional[DateRangeRequest] = Body(default=None),
     db: Session = Depends(get_db),
@@ -203,7 +203,7 @@ def get_wizyty_counts(
     date_range = (request.start, request.end) if request and request.start and request.end else None
     return report_functions.get_wizyty_counts(db, date_range)
 
-@router.post('/pacjenci_by_wizyty/')
+@router.post('/pacjenci_by_wizyty')
 def get_pacjenci_by_wizyty(
     visit_type: Optional[str] = FastapiQuery(None, description="Visit type"),
     request: Optional[DateRangeRequest] = Body(default=None),
@@ -217,7 +217,7 @@ def get_pacjenci_by_wizyty(
     date_range = (request.start, request.end) if request and request.start and request.end else None
     return report_functions.get_pacjent_counts_by_wizyty_number(db, visit_type, date_range)
 
-@router.post('/pacjenci_by_wizyty_by_type/')
+@router.post('/pacjenci_by_wizyty_by_type')
 def get_pacjenci_by_wizyty_by_type(
     request: Optional[DateRangeRequest] = Body(default=None),
     db: Session = Depends(get_db),
@@ -235,7 +235,7 @@ def get_pacjenci_by_wizyty_by_type(
         result[visit_type] = counts
     return result
 
-@router.post('/pacjenci_by_hours/')
+@router.post('/pacjenci_by_hours')
 def get_pacjenci_by_hours_fixed(
     visit_type: str = FastapiQuery(..., description="Visit type"),
     request: Optional[DateRangeRequest] = Body(default=None),
@@ -250,7 +250,7 @@ def get_pacjenci_by_hours_fixed(
     date_range = (request.start, request.end) if request and request.start and request.end else None
     return report_functions.get_pacjent_counts_by_hours_fixed(db, visit_type, date_range)
 
-@router.post('/pacjenci_by_hours_2/')
+@router.post('/pacjenci_by_hours_2')
 def get_pacjenci_by_hours_dbwise(
     visit_type: Optional[str] = FastapiQuery(None, description="Visit type"),
     request: Optional[DateRangeRequest] = Body(default=None),
@@ -265,7 +265,7 @@ def get_pacjenci_by_hours_dbwise(
     date_range = (request.start, request.end) if request and request.start and request.end else None
     return report_functions.get_pacjent_counts_by_hours_dbwise(db, visit_type, date_range)
 
-@router.post('/pacjenci_by_hours_all/')
+@router.post('/pacjenci_by_hours_all')
 def get_pacjenci_by_hours_all_dbwise(
     request: Optional[DateRangeRequest] = Body(default=None),
     db: Session = Depends(get_db),
@@ -284,7 +284,7 @@ def get_pacjenci_by_hours_all_dbwise(
         result[visit_type] = counts
     return result
 
-@router.post('/uczestnicy_grupy_counts/')
+@router.post('/uczestnicy_grupy_counts')
 def get_uczestnicy_grupy_counts(
     request: Optional[DateRangeRequest] = Body(default=None),
     db: Session = Depends(get_db),
@@ -297,7 +297,7 @@ def get_uczestnicy_grupy_counts(
     date_range = (request.start, request.end) if request and request.start and request.end else None
     return report_functions.get_uczestnicy_grupy_counts(db, date_range)
 
-@router.post('/uczestnicy_grupy_completion/')
+@router.post('/uczestnicy_grupy_completion')
 def get_uczestnicy_grupy_group_completion_counts(
     request: Optional[DateRangeRequest] = Body(default=None),
     db: Session = Depends(get_db),
@@ -311,7 +311,7 @@ def get_uczestnicy_grupy_group_completion_counts(
     date_range = (request.start, request.end) if request and request.start and request.end else None
     return report_functions.get_uczestnicy_grupy_counts_by_completion(db, date_range)
 
-@router.post('/uczestnicy_grupy_attendance/')
+@router.post('/uczestnicy_grupy_attendance')
 def get_uczestnicy_grupy_attendance_counts(
     request: Optional[DateRangeRequest] = Body(default=None),
     db: Session = Depends(get_db),
