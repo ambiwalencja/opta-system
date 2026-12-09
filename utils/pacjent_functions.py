@@ -11,6 +11,7 @@ from sqlalchemy.orm.session import Session
 from typing import Optional, List
 import logging
 import json
+import base64
 from io import BytesIO
 from datetime import datetime
 
@@ -540,10 +541,16 @@ def search_pacjenci_alone(db: Session, search_term: str):
 
 def get_pacjent_pdf(db: Session, id_pacjenta: int):
     pacjent = db.query(Pacjent).filter(Pacjent.ID_pacjenta == id_pacjenta).first()
+    if not pacjent:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Pacjent with ID {id_pacjenta} not found"
+        )
     pdf_bytes = pdfs.generate_patient_pdf(pacjent)
-    
-    return StreamingResponse(
-        BytesIO(pdf_bytes),
-        media_type="application/pdf",
-        headers={"Content-Disposition": f"attachment; filename=pacjent_{id_pacjenta}.pdf"}
-    )
+    pdf_base64 = base64.b64encode(pdf_bytes).decode("utf-8")
+
+    return {
+        "filename": f"pacjent_{id_pacjenta}.pdf",
+        "content_type": "application/pdf",
+        "pdf_base64": pdf_base64
+    }
