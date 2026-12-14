@@ -3,7 +3,7 @@ from fastapi_pagination import Page
 from fastapi_pagination.ext.sqlalchemy import paginate
 from fastapi.responses import StreamingResponse
 
-from sqlalchemy import Column, func, distinct, Date, Boolean, Integer, desc, or_
+from sqlalchemy import Column, func, distinct, Date, Boolean, Integer, desc, or_, select
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import aliased, Query
 from sqlalchemy.orm.session import Session
@@ -15,7 +15,7 @@ import base64
 from io import BytesIO
 from datetime import datetime
 
-from db_models.client_data import Pacjent, WizytaIndywidualna #, Grupa
+from db_models.client_data import Pacjent, UczestnikGrupy, WizytaIndywidualna #, Grupa
 from schemas.pacjent_schemas import (
     BaseModel, PacjentCreateBasic, PacjentCreateForm, # PacjentDisplay, 
     PacjentUpdate, PacjentImport)
@@ -40,6 +40,107 @@ def get_pacjent_by_id(db: Session, id_pacjenta: int):
         raise
     except Exception as e:
         logger.error("Error retrieving pacjent with ID %d: %s", id_pacjenta, str(e), exc_info=True)
+        raise
+
+def reassign_wizyty_indywidualne(
+        db: Session,
+        current_pacjent_id: int,
+        target_pacjent_id: int
+    ) -> int:
+    """Move all individual visits from one existing patient to another."""
+    try:
+        get_pacjent_by_id(db, current_pacjent_id)
+        get_pacjent_by_id(db, target_pacjent_id)
+
+        if current_pacjent_id == target_pacjent_id:
+            return 0
+
+        updated_count = (
+            db.query(WizytaIndywidualna)
+            .filter(WizytaIndywidualna.ID_pacjenta == current_pacjent_id)
+            .update(
+                {WizytaIndywidualna.ID_pacjenta: target_pacjent_id},
+                synchronize_session=False
+            )
+        )
+        db.commit()
+        logger.info(
+            "Reassigned %d individual visits from pacjent ID %d to ID %d",
+            updated_count,
+            current_pacjent_id,
+            target_pacjent_id
+        )
+        return updated_count
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        logger.error(
+            "Error reassigning individual visits from pacjent ID %d to ID %d: %s",
+            current_pacjent_id,
+            target_pacjent_id,
+            str(e),
+            exc_info=True
+        )
+        raise
+
+def reassign_uczestnicy_grupy(
+        db: Session,
+        current_pacjent_id: int,
+        target_pacjent_id: int
+    ) -> int:
+    """Move all group memberships from one existing patient to another."""
+    try:
+        get_pacjent_by_id(db, current_pacjent_id)
+        get_pacjent_by_id(db, target_pacjent_id)
+
+        if current_pacjent_id == target_pacjent_id:
+            return 0
+
+        current_patient_groups = select(UczestnikGrupy.ID_grupy).where(
+            UczestnikGrupy.ID_pacjenta == current_pacjent_id
+        )
+        duplicate_membership = (
+            db.query(UczestnikGrupy.ID_uczestnika_grupy)
+            .filter(
+                UczestnikGrupy.ID_pacjenta == target_pacjent_id,
+                UczestnikGrupy.ID_grupy.in_(current_patient_groups)
+            )
+            .first()
+        )
+        if duplicate_membership:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Target patient is already a participant in one or more of these groups"
+            )
+
+        updated_count = (
+            db.query(UczestnikGrupy)
+            .filter(UczestnikGrupy.ID_pacjenta == current_pacjent_id)
+            .update(
+                {UczestnikGrupy.ID_pacjenta: target_pacjent_id},
+                synchronize_session=False
+            )
+        )
+        db.commit()
+        logger.info(
+            "Reassigned %d group memberships from pacjent ID %d to ID %d",
+            updated_count,
+            current_pacjent_id,
+            target_pacjent_id
+        )
+        return updated_count
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        logger.error(
+            "Error reassigning group memberships from pacjent ID %d to ID %d: %s",
+            current_pacjent_id,
+            target_pacjent_id,
+            str(e),
+            exc_info=True
+        )
         raise
 
 def check_pacjent_duplicates(db: Session, pacjent_data: PacjentCreateBasic):
