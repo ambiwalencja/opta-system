@@ -6,7 +6,13 @@ from sqlalchemy.orm.session import Session
 # from sqlalchemy.orm import joinedload
 from typing import List
 
-from db_models.client_data import Grupa, UczestnikGrupy, Pacjent
+from db_models.client_data import (
+    Grupa,
+    SpotkanieGrupowe,
+    UczestnikGrupy,
+    Pacjent,
+    obecni_uczestnicy_spotkania,
+)
 from db_models.user_data import User
 
 from schemas.grupa_schemas import (GrupaCreate, GrupaDisplay, 
@@ -140,6 +146,26 @@ def update_grupa(db: Session, id_grupy: int, grupa_data: GrupaUpdate, id_uzytkow
 def delete_grupa(db: Session, id_grupy: int):
     try:
         grupa = get_grupa_by_id(db, id_grupy)
+        spotkania_ids = db.query(SpotkanieGrupowe.ID_spotkania).filter(
+            SpotkanieGrupowe.ID_grupy == id_grupy
+        )
+        uczestnicy_ids = db.query(UczestnikGrupy.ID_uczestnika_grupy).filter(
+            UczestnikGrupy.ID_grupy == id_grupy
+        )
+        db.execute(
+            obecni_uczestnicy_spotkania.delete().where(
+                or_(
+                    obecni_uczestnicy_spotkania.c.ID_spotkania.in_(spotkania_ids),
+                    obecni_uczestnicy_spotkania.c.ID_uczestnika_grupy.in_(uczestnicy_ids),
+                )
+            )
+        )
+        db.query(SpotkanieGrupowe).filter(
+            SpotkanieGrupowe.ID_grupy == id_grupy
+        ).delete(synchronize_session=False)
+        db.query(UczestnikGrupy).filter(
+            UczestnikGrupy.ID_grupy == id_grupy
+        ).delete(synchronize_session=False)
         db.delete(grupa)
         db.commit()
         logger.info("Grupa with ID: %d deleted successfully", id_grupy)
