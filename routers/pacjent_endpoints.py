@@ -45,6 +45,46 @@ def delete_pacjent(id_pacjenta: int = FastapiQuery(...), db: Session = Depends(g
     logger.info("User %s deleting pacjent with ID: %d", current_user.Username, id_pacjenta)
     return pacjent_functions.delete_pacjent(db, id_pacjenta)
 
+@router.put('/reassign_wizyty_indywidualne')
+def reassign_wizyty_indywidualne(
+        current_pacjent_id: int = FastapiQuery(..., description="Current patient ID"),
+        target_pacjent_id: int = FastapiQuery(..., description="Target patient ID"),
+        db: Session = Depends(get_db),
+        current_user: User = Depends(get_user_from_token("access_token"))
+    ):
+    logger.info(
+        "User %s reassigning individual visits from pacjent ID %d to ID %d",
+        current_user.Username,
+        current_pacjent_id,
+        target_pacjent_id
+    )
+    updated_count = pacjent_functions.reassign_wizyty_indywidualne(
+        db,
+        current_pacjent_id,
+        target_pacjent_id
+    )
+    return {"updated_count": updated_count}
+
+@router.put('/reassign_uczestnicy_grupy')
+def reassign_uczestnicy_grupy(
+        current_pacjent_id: int = FastapiQuery(..., description="Current patient ID"),
+        target_pacjent_id: int = FastapiQuery(..., description="Target patient ID"),
+        db: Session = Depends(get_db),
+        current_user: User = Depends(get_user_from_token("access_token"))
+    ):
+    logger.info(
+        "User %s reassigning group memberships from pacjent ID %d to ID %d",
+        current_user.Username,
+        current_pacjent_id,
+        target_pacjent_id
+    )
+    updated_count = pacjent_functions.reassign_uczestnicy_grupy(
+        db,
+        current_pacjent_id,
+        target_pacjent_id
+    )
+    return {"updated_count": updated_count}
+
 @router.get('/search', response_model=list[PacjentDisplay])
 def search_pacjenci(query: str, db: Session = Depends(get_db), current_user: User = Depends(get_user_from_token("access_token"))):
     logger.debug("User %s searching pacjenci with query: %s", current_user.Username, query)
